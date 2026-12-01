@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cabinet NORIN RINA | Medical Essentials Mini App</title>
+  
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Kantumruy Pro (for crisp Khmer typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Telegram Theme Fallbacks */
+      --tg-bg: var(--tg-theme-bg-color, #f8fafc);
+      --tg-text: var(--tg-theme-text-color, #0f172a);
+      --tg-hint: var(--tg-theme-hint-color, #64748b);
+      --tg-link: var(--tg-theme-link-color, #0284c7);
+      --tg-btn: var(--tg-theme-button-color, #0284c7);
+      --tg-btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+    }
+
+    body {
+      font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--tg-bg);
+      color: var(--tg-text);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .khmer-font {
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+    }
+
+    /* Hide scrollbars for horizontal category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Subtle card elevation */
+    .medical-card {
+      background-color: var(--tg-secondary-bg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 select-none">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/95 border-b border-slate-200/80 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <!-- Medical Cross + Shield SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm font-bold text-slate-900 leading-tight truncate">Cabinet NORIN RINA</h1>
+          <p id="header-subtitle" class="text-xs text-slate-500 truncate">Medical Essentials & First-Aid</p>
+        </div>
+      </div>
+
+      <!-- Language Toggle Pill -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+        <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white text-sky-700 shadow-sm">
+          EN
+        </button>
+        <button id="lang-km" onclick="setLanguage('km')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 khmer-font">
+          ខ្មែរ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+
+    <!-- Clinic Appointment Quick-Link Banner -->
+    <div class="rounded-2xl bg-gradient-to-r from-sky-700 to-sky-600 p-3.5 text-white shadow-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p id="banner-title" class="text-xs font-bold leading-snug">Need a Doctor Consultation?</p>
+          <p id="banner-desc" class="text-[11px] text-sky-100 truncate">Book zero-wait clinic visit via Telegram</p>
+        </div>
+      </div>
+      <button onclick="openAppointmentModal()" id="banner-btn" class="px-3 py-2 rounded-xl bg-white text-sky-700 text-xs font-bold shrink-0 active:scale-95 transition-transform shadow-sm">
+        Book Now
+      </button>
+    </div>
+
+    <!-- Free Delivery Progress Tracker -->
+    <div class="medical-card rounded-2xl p-3.5">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span id="delivery-status-text" class="font-semibold text-slate-700">
+          Add $10.00 more for FREE Phnom Penh Delivery!
+        </span>
+        <span id="delivery-progress-pct" class="font-bold text-sky-600">0%</span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="delivery-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
+        <span id="exchange-rate-note">Rate: $1 = 4,100 ៛</span>
+        <span id="clinic-pickup-note">Free Clinic Pickup Always Available</span>
+      </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      <button onclick="setCategory('all')" id="cat-all" class="cat-tab px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm shrink-0 transition-all">
+        All Items
+      </button>
+      <button onclick="setCategory('kits')" id="cat-kits" class="cat-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition-all">
+        Ready-to-Go Kits
+      </button>
+      <button onclick="setCategory('essentials')" id="cat-essentials" class="cat-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition-all">
+        Daily Essentials
+      </button>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-list" class="grid grid-cols-1 gap-3">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+  </main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div id="floating-cart-bar" class="fixed bottom-0 inset-x-0 z-30 p-3 bg-white/95 backdrop-blur-md border-t border-slate-200 transition-transform duration-300 translate-y-full">
+    <div class="max-w-lg mx-auto">
+      <button onclick="openCartDrawer()" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-semibold flex items-center justify-between shadow-lg shadow-sky-600/20 transition-all">
+        <div class="flex items-center gap-2.5">
+          <span id="cart-badge-count" class="w-6 h-6 rounded-lg bg-white text-sky-700 text-xs font-bold flex items-center justify-center">0</span>
+          <span id="view-cart-label" class="text-sm">View Cart & Checkout</span>
+        </div>
+        <div class="text-right">
+          <span id="floating-cart-total" class="text-sm font-bold">$0.00</span>
+          <span id="floating-cart-khr" class="text-[11px] text-sky-100 block leading-none">0 ៛</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Slide-Up Cart & Checkout Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div id="cart-backdrop" onclick="closeCartDrawer()" class="drawer-backdrop fixed inset-0 bg-slate-900/50 opacity-0"></div>
+    
+    <!-- Drawer Sheet -->
+    <div id="cart-panel" class="drawer-panel fixed bottom-0 inset-x-0 max-w-lg mx-auto bg-slate-50 rounded-t-3xl max-h-[92vh] flex flex-col translate-y-full shadow-2xl">
+      <!-- Drag Handle & Header -->
+      <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-slate-200 shrink-0">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <h2 id="drawer-title" class="text-base font-bold text-slate-900">Your Order</h2>
+          <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Drawer Content -->
+      <div class="overflow-y-auto px-4 py-4 space-y-4 flex-1">
+        
+        <!-- Cart Items List -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="cart-items-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Selected Items</h3>
+            <button onclick="clearCart()" id="clear-cart-btn" class="text-xs text-rose-600 font-medium">Clear All</button>
+          </div>
+          <div id="cart-items-container" class="divide-y divide-slate-100">
+            <!-- Cart rows injected here -->
+          </div>
+        </div>
+
+        <!-- Delivery Method Toggle -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
+          <h3 id="delivery-method-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Delivery Method</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setDeliveryMethod('delivery')" id="opt-delivery" class="p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition-all">
+              <div class="text-xs font-bold text-slate-900" id="opt-delivery-title">Phnom Penh Delivery</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="opt-delivery-sub">$1.50 (Free over $10)</div>
+            </button>
+            <button type="button" onclick="setDeliveryMethod('pickup')" id="opt-pickup" class="p-3 rounded-xl border border-slate-200 bg-white text-left transition-all">
+              <div class="text-xs font-bold text-slate-900" id="opt-pickup-title">Clinic Pickup</div>
+              <div class="text-[11px] text-emerald-600 font-semibold mt-0.5" id="opt-pickup-sub">FREE • Cabinet NORIN RINA</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Customer Details Form -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
+          <h3 id="customer-info-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Customer Details</h3>
+          
+          <div>
+            <label id="lbl-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="cust-name" placeholder="Sokha Chan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-600 bg-slate-50/50" />
+          </div>
+
+          <div>
+            <label id="lbl-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone / Telegram Number *</label>
+            <input type="tel" id="cust-phone" placeholder="+855 12 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-600 bg-slate-50/50" />
+          </div>
+
+          <div id="address-fields-wrapper" class="space-y-3">
+            <div>
+              <label id="lbl-district" class="block text-xs font-semibold text-slate-700 mb-1">Khan / District (Phnom Penh)</label>
+              <select id="cust-district" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-600 bg-slate-50/50">
+                <option value="Chamkarmon / BKK">Chamkarmon / Boeung Keng Kang (BKK)</option>
+                <option value="Daun Penh">Daun Penh</option>
+                <option value="Toul Kouk">Toul Kouk</option>
+                <option value="Sen Sok">Sen Sok</option>
+                <option value="7 Makara">7 Makara</option>
+                <option value="Meanchey">Meanchey</option>
+                <option value="Chroy Changvar">Chroy Changvar</option>
+                <option value="Russey Keo">Russey Keo</option>
+                <option value="Por Senchey">Por Senchey</option>
+                <option value="Other Province (Virak Buntham / J&T)">Other Province (J&T / Virak Buntham)</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="lbl-address" class="block text-xs font-semibold text-slate-700 mb-1">Street / House / Landmark *</label>
+              <input type="text" id="cust-address" placeholder="St. 271, House #12, near..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-600 bg-slate-50/50" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method Selector -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+          <h3 id="payment-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Payment Method</h3>
+          
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50/60">
+            <div class="flex items-center gap-3">
+              <input type="radio" name="payment" value="ABA KHQR" checked onchange="onPaymentChange()" class="w-4 h-4 text-sky-600" />
+              <div>
+                <div class="text-xs font-bold text-slate-900">ABA KHQR</div>
+                <div class="text-[11px] text-slate-500" id="pay-aba-desc">Instant scan via ABA Mobile or any KHQR bank</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-[#005E7C] text-white text-[10px] font-bold">ABA</span>
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50/60">
+            <div class="flex items-center gap-3">
+              <input type="radio" name="payment" value="ACLEDA QR" onchange="onPaymentChange()" class="w-4 h-4 text-sky-600" />
+              <div>
+                <div class="text-xs font-bold text-slate-900">ACLEDA ToanChet QR</div>
+                <div class="text-[11px] text-slate-500" id="pay-acleda-desc">Scan with ACLEDA Mobile / KHQR</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-[#1B365D] text-amber-400 text-[10px] font-bold">ACLEDA</span>
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50/60">
+            <div class="flex items-center gap-3">
+              <input type="radio" name="payment" value="Cash on Delivery" onchange="onPaymentChange()" class="w-4 h-4 text-sky-600" />
+              <div>
+                <div class="text-xs font-bold text-slate-900" id="pay-cod-title">Cash on Delivery (COD)</div>
+                <div class="text-[11px] text-slate-500" id="pay-cod-desc">Pay cash (USD or KHR) upon arrival</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">CASH</span>
+          </label>
+        </div>
+
+        <!-- Order Summary Breakdown -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span id="sum-subtotal-lbl">Subtotal</span>
+            <span id="sum-subtotal-val" class="font-semibold">$0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span id="sum-delivery-lbl">Delivery Fee</span>
+            <span id="sum-delivery-val" class="font-semibold">$1.50</span>
+          </div>
+          <div class="border-t border-slate-100 pt-2 flex justify-between items-baseline">
+            <span id="sum-total-lbl" class="text-sm font-bold text-slate-900">Total Amount</span>
+            <div class="text-right">
+              <span id="sum-total-usd" class="text-base font-bold text-sky-700">$0.00</span>
+              <span id="sum-total-khr" class="block text-[11px] text-slate-500">0 ៛</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation Alert Box (Replaces alert()) -->
+        <div id="form-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium"></div>
+
+      </div>
+
+      <!-- Sticky Checkout Action Footer -->
+      <div class="p-4 bg-white border-t border-slate-200 shrink-0">
+        <button onclick="processCheckout()" id="place-order-btn" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-sky-600/20 transition-all">
+          Proceed to Payment / Confirm Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHQR Payment & Order Confirmation Modal -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-100 animate-[fadeIn_0.2s_ease-out]">
+      
+      <!-- KHQR Header Banner -->
+      <div id="qr-header-banner" class="bg-[#E1232E] px-5 py-3.5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold tracking-wider text-base">KHQR</span>
+          <span id="qr-bank-badge" class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">ABA Bank</span>
+        </div>
+        <button onclick="closePaymentModal()" class="text-white/80 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 text-center space-y-4">
+        <div>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cabinet NORIN RINA</p>
+          <div class="mt-1 flex items-baseline justify-center gap-2">
+            <span id="modal-usd-total" class="text-2xl font-extrabold text-slate-900">$0.00</span>
+            <span id="modal-khr-total" class="text-xs font-semibold text-slate-500">(0 ៛)</span>
+          </div>
+        </div>
+
+        <!-- QR Code Graphic Container (Shown for ABA / ACLEDA) -->
+        <div id="qr-graphic-box" class="mx-auto w-48 h-48 p-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center relative">
+          <!-- Crisp Vector KHQR Graphic -->
+          <svg class="w-36 h-36 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+            <!-- Top-Left Finder -->
+            <path d="M5 5h25v25H5V5zm4 4v17h17V9H9zm4 4h9v9h-9v-9z"/>
+            <!-- Top-Right Finder -->
+            <path d="M70 5h25v25H70V5zm4 4v17h17V9H74zm4 4h9v9h-9v-9z"/>
+            <!-- Bottom-Left Finder -->
+            <path d="M5 70h25v25H5V70zm4 4v17h17V74H9zm4 4h9v9h-9v-9z"/>
+            <!-- Data Modules -->
+            <rect x="35" y="7" width="5" height="5"/><rect x="45" y="7" width="10" height="5"/><rect x="60" y="7" width="5" height="10"/>
+            <rect x="35" y="17" width="10" height="5"/><rect x="50" y="17" width="5" height="10"/>
+            <rect x="7" y="35" width="10" height="5"/><rect x="22" y="35" width="5" height="10"/><rect x="35" y="35" width="5" height="5"/>
+            <rect x="60" y="35" width="10" height="5"/><rect x="75" y="35" width="5" height="10"/><rect x="85" y="35" width="10" height="5"/>
+            <rect x="7" y="45" width="5" height="10"/><rect x="17" y="50" width="10" height="5"/><rect x="65" y="45" width="5" height="10"/>
+            <rect x="80" y="50" width="15" height="5"/><rect x="7" y="60" width="15" height="5"/><rect x="35" y="60" width="10" height="5"/>
+            <rect x="50" y="60" width="5" height="10"/><rect x="65" y="60" width="10" height="5"/><rect x="85" y="60" width="5" height="10"/>
+            <rect x="35" y="72" width="5" height="10"/><rect x="45" y="75" width="10" height="5"/><rect x="60" y="70" width="5" height="15"/>
+            <rect x="70" y="75" width="10" height="5"/><rect x="85" y="72" width="10" height="5"/><rect x="35" y="88" width="15" height="5"/>
+            <rect x="55" y="88" width="10" height="5"/><rect x="72" y="85" width="8" height="8"/><rect x="85" y="85" width="10" height="10"/>
+          </svg>
+          <!-- Center Currency Badge -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="w-8 h-8 rounded-full bg-white shadow border border-slate-200 flex items-center justify-center text-xs font-extrabold text-sky-700">$</span>
+          </div>
+        </div>
+
+        <p id="qr-instruction-text" class="text-xs text-slate-600 leading-relaxed">
+          Scan QR to pay, then tap <strong>"Send Order to Telegram"</strong> below to notify our team for fast dispatch.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-1">
+          <button onclick="sendOrderToTelegram()" id="send-tg-btn" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            <span id="send-tg-btn-text">Send Order to Telegram</span>
+          </button>
+
+          <button onclick="copyOrderSummary()" id="copy-order-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-all">
+            Copy Order Receipt Text
+          </button>
+        </div>
+
+        <!-- Toast Confirmation inside modal -->
+        <div id="copy-toast" class="hidden text-xs font-semibold text-emerald-600">
+          ✓ Order summary copied to clipboard!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinic Appointment Quick-Booking Modal -->
+  <div id="appointment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 id="appt-modal-title" class="text-sm font-bold text-slate-900">Book Clinic Consultation</h3>
+        </div>
+        <button onclick="closeAppointmentModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-500">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="appt-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+        Skip the waiting room at <strong>Cabinet NORIN RINA</strong>. Choose your preferred session and send a direct booking request on Telegram.
+      </p>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label id="appt-lbl-name" class="block font-semibold text-slate-700 mb-1">Patient Name</label>
+          <input type="text" id="appt-name" placeholder="Your Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>
+        <div>
+          <label id="appt-lbl-time" class="block font-semibold text-slate-700 mb-1">Preferred Time</label>
+          <select id="appt-time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+            <option value="Morning (8:00 AM - 11:30 AM)">Morning (8:00 AM - 11:30 AM)</option>
+            <option value="Afternoon (2:00 PM - 5:30 PM)">Afternoon (2:00 PM - 5:30 PM)</option>
+            <option value="Evening (5:30 PM - 8:00 PM)">Evening (5:30 PM - 8:00 PM)</option>
+          </select>
+        </div>
+        <div>
+          <label id="appt-lbl-reason" class="block font-semibold text-slate-700 mb-1">Consultation Type</label>
+          <select id="appt-reason" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+            <option value="General Consultation">General Medical Consultation</option>
+            <option value="Health Check-up">General Health Check-up</option>
+            <option value="Wound Care / Dressing">Wound Care & Sterile Dressing</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="sendAppointmentToTelegram()" id="appt-submit-btn" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-md transition-all">
+        Confirm via Telegram
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. TELEGRAM WEBAPP SDK INITIALIZATION
+    // ==========================================
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      // Pre-fill user's name from Telegram profile if available
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        window.addEventListener('DOMContentLoaded', () => {
+          const nameInput = document.getElementById('cust-name');
+          const apptInput = document.getElementById('appt-name');
+          if (nameInput && fullName) nameInput.value = fullName;
+          if (apptInput && fullName) apptInput.value = fullName;
+        });
+      }
+    }
+
+    // Configure your clinic/store Telegram username here (without @)
+    const MERCHANT_TELEGRAM_USERNAME = 'CabinetNorinRina';
+    const KHR_RATE = 4100;
+    const FREE_DELIVERY_THRESHOLD = 10.00;
+    const STANDARD_DELIVERY_FEE = 1.50;
+
+    // ==========================================
+    // 2. PRODUCT CATALOG & CUSTOM SVG GRAPHICS
+    // ==========================================
+    const PRODUCTS = [
+      {
+        id: 'commuter-kit',
+        category: 'kits',
+        badge: { en: 'Best Seller', km: 'លក់ដាច់បំផុត' },
+        price: 4.50,
+        title: {
+          en: 'Commuter / Moto-Rider Kit',
+          km: 'ឈុតអ្នកជិះម៉ូតូប្រចាំថ្ងៃ'
+        },
+        desc: {
+          en: '1x Herbal nasal inhaler, 10x alcohol pads, 10x waterproof bandages in a compact zip pouch.',
+          km: 'ប្រេងហិត ១, សំឡីអាល់កុល ១០បន្ទះ, បង់រុំរបួសការពារទឹក ១០បន្ទះ ក្នុងកាបូបតូចងាយស្រួលតាមខ្លួន។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <rect x="8" y="16" width="48" height="36" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+          <path d="M8 25h48" stroke="#0284C7" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="28" y="31" width="8" height="14" rx="2" fill="#0284C7"/>
+          <rect x="25" y="34" width="14" height="8" rx="2" fill="#0284C7"/>
+          <circle cx="46" cy="21" r="2.5" fill="#0284C7"/>
+        </svg>`
+      },
+      {
+        id: 'family-box',
+        category: 'kits',
+        badge: { en: 'Free Delivery', km: 'ដឹកជញ្ជូនឥតគិតថ្លៃ' },
+        price: 12.00,
+        title: {
+          en: 'Family Home First-Aid Box',
+          km: 'ប្រអប់សង្គ្រោះបឋមប្រចាំគ្រួសារ'
+        },
+        desc: {
+          en: '2x Nasal inhalers, 50x alcohol pads, 20x bandages, 10x sterile gauze pads & medical tape.',
+          km: 'ប្រេងហិត ២, សំឡីអាល់កុល ៥០បន្ទះ, បង់រុំរបួស ២០បន្ទះ, ស្បៃមាប់មគ ១០បន្ទះ និងបង់ស្អិតពេទ្យ។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <path d="M24 16v-4a4 4 0 014-4h8a4 4 0 014 4v4" stroke="#0F4C81" stroke-width="2.5"/>
+          <rect x="10" y="16" width="44" height="36" rx="7" fill="#DBEAFE" stroke="#0F4C81" stroke-width="2.5"/>
+          <rect x="29" y="25" width="6" height="18" rx="1.5" fill="#E11D48"/>
+          <rect x="23" y="31" width="18" height="6" rx="1.5" fill="#E11D48"/>
+        </svg>`
+      },
+      {
+        id: 'nasal-inhaler',
+        category: 'essentials',
+        badge: null,
+        price: 1.50,
+        title: {
+          en: 'Herbal Nasal Inhaler',
+          km: 'ប្រេងហិតបំបាត់វិលមុខ'
+        },
+        desc: {
+          en: 'Refreshing menthol & natural herbal relief for heat, traffic fatigue, and dizziness.',
+          km: 'ជួយសម្រួលផ្លូវដង្ហើម បំបាត់អាការៈវិលមុខ ឈឺក្បាល ពេលអាកាសធាតុក្តៅ ឬស្ទះចរាចរណ៍។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <rect x="24" y="10" width="16" height="44" rx="8" fill="#DCFCE7" stroke="#059669" stroke-width="2.5"/>
+          <path d="M24 26h16" stroke="#059669" stroke-width="2.5"/>
+          <path d="M32 34c-3 3-4 5.5-4 7.5a4 4 0 008 0c0-2-1-4.5-4-7.5z" fill="#10B981"/>
+        </svg>`
+      },
+      {
+        id: 'sterile-gauze',
+        category: 'essentials',
+        badge: null,
+        price: 2.50,
+        title: {
+          en: 'Sterile Gauze Pads (Box of 10)',
+          km: 'ស្បៃមាប់មគ ១ប្រអប់ (១០បន្ទះ)'
+        },
+        desc: {
+          en: 'Individually wrapped 100% pure cotton sterile wound dressing pads (7.5cm x 7.5cm).',
+          km: 'ស្បៃកប្បាសសុទ្ធ ១០០% សម្លាប់មេរោគរួចជាស្រេច វេចខ្ចប់ដាច់ដោយឡែកសម្រាប់រុំរបួស។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <rect x="12" y="12" width="40" height="40" rx="6" fill="#F1F5F9" stroke="#475569" stroke-width="2.5"/>
+          <path d="M20 20h24v24H20z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+          <path d="M20 28h24M20 36h24M28 20v24M36 20v24" stroke="#CBD5E1" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        id: 'alcohol-pads',
+        category: 'essentials',
+        badge: null,
+        price: 3.00,
+        title: {
+          en: '70% Alcohol Prep Pads (Box of 100)',
+          km: 'សំឡីអាល់កុល ១ប្រអប់ (១០០បន្ទះ)'
+        },
+        desc: {
+          en: 'Sterile 70% isopropyl alcohol antiseptic swabs for skin & minor wound cleansing.',
+          km: 'សំឡីអាល់កុល ៧០% សម្រាប់ជូតសម្លាប់មេរោគលើស្បែក និងសម្អាតមុខរបួសតូចៗ។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <rect x="14" y="14" width="36" height="36" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+          <path d="M32 22c-4 5-6 8.5-6 11.5a6 6 0 0012 0c0-3-2-6.5-6-11.5z" fill="#0284C7"/>
+          <text x="32" y="45" text-anchor="middle" font-size="8" font-weight="bold" fill="#0369A1">70%</text>
+        </svg>`
+      },
+      {
+        id: 'bandages',
+        category: 'essentials',
+        badge: null,
+        price: 2.00,
+        title: {
+          en: 'Waterproof Bandages (Box of 30)',
+          km: 'បង់រុំរបួសការពារទឹក ១ប្រអប់ (៣០បន្ទះ)'
+        },
+        desc: {
+          en: 'Flexible, breathable sterile adhesive strips for everyday cuts, blisters, and scrapes.',
+          km: 'បង់បិទរបួសស្វិតល្អ ការពារទឹក និងធូលី មិនរំខានដល់ស្បែក។'
+        },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+          <rect x="10" y="24" width="44" height="16" rx="8" transform="rotate(-25 32 32)" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+          <rect x="25" y="25" width="14" height="14" rx="2" transform="rotate(-25 32 32)" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+        </svg>`
+      }
+    ];
+
+    // ==========================================
+    // 3. BILINGUAL UI DICTIONARY (EN / KM)
+    // ==========================================
+    const I18N = {
+      en: {
+        headerSub: 'Medical Essentials & First-Aid',
+        bannerTitle: 'Need a Doctor Consultation?',
+        bannerDesc: 'Book zero-wait clinic visit via Telegram',
+        bannerBtn: 'Book Now',
+        catAll: 'All Items',
+        catKits: 'Ready-to-Go Kits',
+        catEssentials: 'Daily Essentials',
+        addBtn: 'Add',
+        viewCart: 'View Cart & Checkout',
+        drawerTitle: 'Your Order',
+        cartItemsHeading: 'Selected Items',
+        clearCart: 'Clear All',
+        deliveryHeading: 'Delivery Method',
+        delTitle: 'Phnom Penh Delivery',
+        delSub: '$1.50 (Free over $10)',
+        pickTitle: 'Clinic Pickup',
+        pickSub: 'FREE • Cabinet NORIN RINA',
+        custHeading: 'Customer Details',
+        lblName: 'Full Name *',
+        lblPhone: 'Phone / Telegram Number *',
+        lblDistrict: 'Khan / District (Phnom Penh)',
+        lblAddress: 'Street / House / Landmark *',
+        payHeading: 'Payment Method',
+        payAbaDesc: 'Instant scan via ABA Mobile or any KHQR bank',
+        payAcledaDesc: 'Scan with ACLEDA Mobile / KHQR',
+        payCodTitle: 'Cash on Delivery (COD)',
+        payCodDesc: 'Pay cash (USD or KHR) upon arrival',
+        sumSub: 'Subtotal',
+        sumDel: 'Delivery Fee',
+        sumTotal: 'Total Amount',
+        placeOrderBtn: 'Proceed to Payment / Confirm Order',
+        sendTgBtn: 'Send Order to Telegram',
+        copyBtn: 'Copy Order Receipt Text',
+        freePickupNote: 'Free Clinic Pickup Always Available',
+        unlockedFreeDel: '🎉 You unlocked FREE Phnom Penh Delivery!',
+        addMoreFreeDel: (amt) => `Add $${amt.toFixed(2)} more for FREE Phnom Penh Delivery!`,
+        errEmptyCart: 'Please add at least one item to your cart.',
+        errMissingInfo: 'Please enter your Full Name and Phone Number.',
+        errMissingAddress: 'Please enter your delivery street/address in Phnom Penh.',
+        qrInstruction: 'Scan QR to pay, then tap <strong>"Send Order to Telegram"</strong> below to notify our team for fast dispatch.',
+        codInstruction: 'Cash on Delivery selected. Tap <strong>"Send Order to Telegram"</strong> below to confirm your order right away.',
+        apptTitle: 'Book Clinic Consultation',
+        apptDesc: 'Skip the waiting room at <strong>Cabinet NORIN RINA</strong>. Choose your preferred session and send a direct booking request on Telegram.',
+        apptName: 'Patient Name',
+        apptTime: 'Preferred Time',
+        apptReason: 'Consultation Type',
+        apptSubmit: 'Confirm via Telegram'
+      },
+      km: {
+        headerSub: 'សម្ភារៈបរិក្ខារពេទ្យ និងសង្គ្រោះបឋម',
+        bannerTitle: 'ត្រូវការពិគ្រោះជំងឺជាមួយវេជ្ជបណ្ឌិត?',
+        bannerDesc: 'ណាត់ជួបទុកជាមុនតាម Telegram ដោយមិនបាច់រង់ចាំយូរ',
+        bannerBtn: 'ណាត់ជួបឥឡូវ',
+        catAll: 'ទាំងអស់',
+        catKits: 'ឈុតសង្គ្រោះបឋម',
+        catEssentials: 'សម្ភារៈប្រើប្រាស់ប្រចាំថ្ងៃ',
+        addBtn: 'បន្ថែម',
+        viewCart: 'ពិនិត្យកន្ត្រក & បញ្ជាទិញ',
+        drawerTitle: 'ការបញ្ជាទិញរបស់អ្នក',
+        cartItemsHeading: 'មុខទំនិញដែលបានជ្រើសរើស',
+        clearCart: 'លុបទាំងអស់',
+        deliveryHeading: 'វិធីសាស្ត្រដឹកជញ្ជូន',
+        delTitle: 'ដឹកជញ្ជូនក្នុងភ្នំពេញ',
+        delSub: '$1.50 (ឥតគិតថ្លៃចាប់ពី $10)',
+        pickTitle: 'មកយកនៅគ្លីនិកផ្ទាល់',
+        pickSub: 'ឥតគិតថ្លៃ • បន្ទប់ពិគ្រោះ នរិន្ទ រីណា',
+        custHeading: 'ព័ត៌មានអតិថិជន',
+        lblName: 'ឈ្មោះពេញ *',
+        lblPhone: 'លេខទូរស័ព្ទ / Telegram *',
+        lblDistrict: 'ខណ្ឌ / ទីតាំង (ភ្នំពេញ)',
+        lblAddress: 'លេខផ្ទះ / ផ្លូវ / ចំណុចសម្គាល់ *',
+        payHeading: 'វិធីសាស្ត្រទូទាត់ប្រាក់',
+        payAbaDesc: 'ស្កេនបង់ប្រាក់ភ្លាមៗតាម ABA Mobile ឬ KHQR',
+        payAcledaDesc: 'ស្កេនបង់ប្រាក់តាម ACLEDA Mobile / KHQR',
+        payCodTitle: 'ទូទាត់ប្រាក់ពេលទទួលទំនិញ (COD)',
+        payCodDesc: 'បង់ជាសាច់ប្រាក់ (ដុល្លារ ឬ រៀល) ពេលអ្នកដឹកទៅដល់',
+        sumSub: 'តម្លៃទំនិញសរុប',
+        sumDel: 'ថ្លៃដឹកជញ្ជូន',
+        sumTotal: 'ទឹកប្រាក់ត្រូវបង់សរុប',
+        placeOrderBtn: 'បន្តទៅការទូទាត់ / បញ្ជាក់ការទិញ',
+        sendTgBtn: 'ផ្ញើការបញ្ជាទិញទៅ Telegram',
+        copyBtn: 'ចម្លងវិក្កយបត្រទុក',
+        freePickupNote: 'មកយកនៅគ្លីនិកផ្ទាល់ ឥតគិតថ្លៃជានិច្ច',
+        unlockedFreeDel: '🎉 លោកអ្នកទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃក្នុងភ្នំពេញ!',
+        addMoreFreeDel: (amt) => `ទិញបន្ថែម $${amt.toFixed(2)} ទៀត ដើម្បីទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃ!`,
+        errEmptyCart: 'សូមជ្រើសរើសមុខទំនិញយ៉ាងតិច ១ មុខ។',
+        errMissingInfo: 'សូមបំពេញឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នក។',
+        errMissingAddress: 'សូមបំពេញអាសយដ្ឋានដឹកជញ្ជូនរបស់អ្នក។',
+        qrInstruction: 'សូមស្កេន QR ដើម្បីទូទាត់ រួចចុច <strong>"ផ្ញើការបញ្ជាទិញទៅ Telegram"</strong> ខាងក្រោមដើម្បីក្រុមការងាររៀបចំដឹកជូនភ្លាមៗ។',
+        codInstruction: 'លោកអ្នកបានជ្រើសរើសការបង់ប្រាក់ពេលទទួលទំនិញ។ សូមចុច <strong>"ផ្ញើការបញ្ជាទិញទៅ Telegram"</strong> ខាងក្រោម។',
+        apptTitle: 'ណាត់ជួបពិគ្រោះជំងឺ',
+        apptDesc: 'មិនបាច់រង់ចាំយូរនៅ <strong>បន្ទប់ពិគ្រោះ នរិន្ទ រីណា</strong>។ ជ្រើសរើសម៉ោងដែលងាយស្រួល រួចផ្ញើសារណាត់ជួបតាម Telegram។',
+        apptName: 'ឈ្មោះអ្នកជំងឺ',
+        apptTime: 'ម៉ោងដែលចង់ណាត់ជួប',
+        apptReason: 'ប្រភេទសេវាកម្ម',
+        apptSubmit: 'បញ្ជាក់ការណាត់ជួបតាម Telegram'
+      }
+    };
+
+    // ==========================================
+    // 4. APPLICATION STATE
+    // ==========================================
+    let state = {
+      lang: 'en',
+      category: 'all',
+      cart: {}, // { productId: quantity }
+      deliveryMethod: 'delivery', // 'delivery' | 'pickup'
+      lastOrderSummary: ''
+    };
+
+    // Helper: Format Currency
+    function formatUSD(val) {
+      return `$${val.toFixed(2)}`;
+    }
+    function formatKHR(val) {
+      const riel = Math.round((val * KHR_RATE) / 100) * 100;
+      return `${riel.toLocaleString('en-US')} ៛`;
+    }
+
+    // ==========================================
+    // 5. RENDERING & INTERACTIVITY
+    // ==========================================
+    function setLanguage(lang) {
+      state.lang = lang;
+      const t = I18N[lang];
+
+      // Toggle buttons styling
+      const btnEn = document.getElementById('lang-en');
+      const btnKm = document.getElementById('lang-km');
+      if (lang === 'en') {
+        btnEn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white text-sky-700 shadow-sm';
+        btnKm.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 khmer-font';
+      } else {
+        btnKm.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white text-sky-700 shadow-sm khmer-font';
+        btnEn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600';
+      }
+
+      // Update static UI strings
+      document.getElementById('header-subtitle').textContent = t.headerSub;
+      document.getElementById('banner-title').textContent = t.bannerTitle;
+      document.getElementById('banner-desc').textContent = t.bannerDesc;
+      document.getElementById('banner-btn').textContent = t.bannerBtn;
+      document.getElementById('cat-all').textContent = t.catAll;
+      document.getElementById('cat-kits').textContent = t.catKits;
+      document.getElementById('cat-essentials').textContent = t.catEssentials;
+      document.getElementById('view-cart-label').textContent = t.viewCart;
+      document.getElementById('drawer-title').textContent = t.drawerTitle;
+      document.getElementById('cart-items-heading').textContent = t.cartItemsHeading;
+      document.getElementById('clear-cart-btn').textContent = t.clearCart;
+      document.getElementById('delivery-method-heading').textContent = t.deliveryHeading;
+      document.getElementById('opt-delivery-title').textContent = t.delTitle;
+      document.getElementById('opt-delivery-sub').textContent = t.delSub;
+      document.getElementById('opt-pickup-title').textContent = t.pickTitle;
+      document.getElementById('opt-pickup-sub').textContent = t.pickSub;
+      document.getElementById('customer-info-heading').textContent = t.custHeading;
+      document.getElementById('lbl-name').textContent = t.lblName;
+      document.getElementById('lbl-phone').textContent = t.lblPhone;
+      document.getElementById('lbl-district').textContent = t.lblDistrict;
+      document.getElementById('lbl-address').textContent = t.lblAddress;
+      document.getElementById('payment-heading').textContent = t.payHeading;
+      document.getElementById('pay-aba-desc').textContent = t.payAbaDesc;
+      document.getElementById('pay-acleda-desc').textContent = t.payAcledaDesc;
+      document.getElementById('pay-cod-title').textContent = t.payCodTitle;
+      document.getElementById('pay-cod-desc').textContent = t.payCodDesc;
+      document.getElementById('sum-subtotal-lbl').textContent = t.sumSub;
+      document.getElementById('sum-delivery-lbl').textContent = t.sumDel;
+      document.getElementById('sum-total-lbl').textContent = t.sumTotal;
+      document.getElementById('place-order-btn').textContent = t.placeOrderBtn;
+      document.getElementById('send-tg-btn-text').textContent = t.sendTgBtn;
+      document.getElementById('copy-order-btn').textContent = t.copyBtn;
+      document.getElementById('clinic-pickup-note').textContent = t.freePickupNote;
+
+      // Appointment modal labels
+      document.getElementById('appt-modal-title').textContent = t.apptTitle;
+      document.getElementById('appt-modal-desc').innerHTML = t.apptDesc;
+      document.getElementById('appt-lbl-name').textContent = t.apptName;
+      document.getElementById('appt-lbl-time').textContent = t.apptTime;
+      document.getElementById('appt-lbl-reason').textContent = t.apptReason;
+      document.getElementById('appt-submit-btn').textContent = t.apptSubmit;
+
+      renderProducts();
+      updateCartUI();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      ['all', 'kits', 'essentials'].forEach(c => {
+        const el = document.getElementById(`cat-${c}`);
+        if (c === cat) {
+          el.className = 'cat-tab px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm shrink-0 transition-all';
+        } else {
+          el.className = 'cat-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition-all';
+        }
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('product-list');
+      const t = I18N[state.lang];
+      const filtered = state.category === 'all'
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === state.category);
+
+      container.innerHTML = filtered.map(product => {
+        const qty = state.cart[product.id] || 0;
+        const badgeHtml = product.badge
+          ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">${product.badge[state.lang]}</span>`
+          : '';
+
+        const actionControl = qty === 0
+          ? `<button onclick="updateQty('${product.id}', 1)" class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 font-bold text-xs border border-sky-200 transition-all">
+               + ${t.addBtn}
+             </button>`
+          : `<div class="flex items-center gap-2 bg-sky-600 text-white rounded-xl px-1.5 py-1 shadow-sm">
+               <button onclick="updateQty('${product.id}', -1)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-sm">−</button>
+               <span class="text-xs font-bold min-w-[18px] text-center">${qty}</span>
+               <button onclick="updateQty('${product.id}', 1)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-sm">+</button>
+             </div>`;
+
+        return `
+          <div class="medical-card rounded-2xl p-3.5 flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+              ${product.svg}
+            </div>
+            <div class="flex-1 min-w-0">
+              ${badgeHtml}
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">${product.title[state.lang]}</h3>
+              <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">${product.desc[state.lang]}</p>
+              <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+                <div>
+                  <span class="text-sm font-extrabold text-sky-700">${formatUSD(product.price)}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">${formatKHR(product.price)}</span>
+                </div>
+                ${actionControl}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateQty(productId, delta) {
+      const current = state.cart[productId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete state.cart[productId];
+      } else {
+        state.cart[productId] = next;
+      }
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
+      renderProducts();
+      updateCartUI();
+    }
+
+    function clearCart() {
+      state.cart = {};
+      renderProducts();
+      updateCartUI();
+      closeCartDrawer();
+    }
+
+    function calculateTotals() {
+      let itemCount = 0;
+      let subtotal = 0;
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const prod = PRODUCTS.find(p => p.id === id);
+        if (prod) {
+          itemCount += qty;
+          subtotal += prod.price * qty;
+        }
+      }
+
+      let deliveryFee = 0;
+      if (state.deliveryMethod === 'delivery') {
+        deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+      }
+
+      const total = subtotal + deliveryFee;
+      return { itemCount, subtotal, deliveryFee, total };
+    }
+
+    function updateCartUI() {
+      const t = I18N[state.lang];
+      const { itemCount, subtotal, deliveryFee, total } = calculateTotals();
+
+      // Update Free Delivery Progress Bar
+      const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+      document.getElementById('delivery-progress-bar').style.width = `${pct}%`;
+      document.getElementById('delivery-progress-pct').textContent = `${pct}%`;
+
+      const statusEl = document.getElementById('delivery-status-text');
+      if (subtotal >= FREE_DELIVERY_THRESHOLD) {
+        statusEl.textContent = t.unlockedFreeDel;
+        statusEl.className = 'font-bold text-emerald-600';
+      } else {
+        const remaining = FREE_DELIVERY_THRESHOLD - subtotal;
+        statusEl.textContent = t.addMoreFreeDel(remaining);
+        statusEl.className = 'font-semibold text-slate-700';
+      }
+
+      // Floating Bottom Bar visibility
+      const floatBar = document.getElementById('floating-cart-bar');
+      if (itemCount > 0) {
+        floatBar.classList.remove('translate-y-full');
+        document.getElementById('cart-badge-count').textContent = itemCount;
+        document.getElementById('floating-cart-total').textContent = formatUSD(subtotal);
+        document.getElementById('floating-cart-khr').textContent = formatKHR(subtotal);
+      } else {
+        floatBar.classList.add('translate-y-full');
+      }
+
+      // Render Cart Drawer Items
+      const cartContainer = document.getElementById('cart-items-container');
+      if (itemCount === 0) {
+        cartContainer.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Cart is empty</p>`;
+      } else {
+        cartContainer.innerHTML = Object.entries(state.cart).map(([id, qty]) => {
+          const p = PRODUCTS.find(item => item.id === id);
+          if (!p) return '';
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${p.title[state.lang]}</p>
+                <p class="text-[11px] text-slate-500">${formatUSD(p.price)} × ${qty}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-bold text-slate-900 mr-1">${formatUSD(p.price * qty)}</span>
+                <button onclick="updateQty('${p.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs">−</button>
+                <span class="text-xs font-bold w-4 text-center">${qty}</span>
+                <button onclick="updateQty('${p.id}', 1)" class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 font-bold text-xs">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Update Summary Breakdown
+      document.getElementById('sum-subtotal-val').textContent = formatUSD(subtotal);
+      document.getElementById('sum-delivery-val').textContent = deliveryFee === 0 ? 'FREE ($0.00)' : formatUSD(deliveryFee);
+      document.getElementById('sum-delivery-val').className = deliveryFee === 0 ? 'font-bold text-emerald-600' : 'font-semibold text-slate-700';
+      document.getElementById('sum-total-usd').textContent = formatUSD(total);
+      document.getElementById('sum-total-khr').textContent = formatKHR(total);
+    }
+
+    function setDeliveryMethod(method) {
+      state.deliveryMethod = method;
+      const optDel = document.getElementById('opt-delivery');
+      const optPick = document.getElementById('opt-pickup');
+      const addrWrap = document.getElementById('address-fields-wrapper');
+
+      if (method === 'delivery') {
+        optDel.className = 'p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition-all';
+        optPick.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition-all';
+        addrWrap.classList.remove('hidden');
+      } else {
+        optPick.className = 'p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition-all';
+        optDel.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition-all';
+        addrWrap.classList.add('hidden');
+      }
+      updateCartUI();
+    }
+
+    // ==========================================
+    // 6. DRAWER & MODAL CONTROLS
+    // ==========================================
+    function openCartDrawer() {
+      document.getElementById('form-error-box').classList.add('hidden');
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-backdrop');
+      const panel = document.getElementById('cart-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-backdrop');
+      const panel = document.getElementById('cart-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+      }, 280);
+    }
+
+    function onPaymentChange() {
+      // Visual hook if needed when switching payment radio
+    }
+
+    function processCheckout() {
+      const t = I18N[state.lang];
+      const errBox = document.getElementById('form-error-box');
+      errBox.classList.add('hidden');
+
+      const { itemCount, subtotal, deliveryFee, total } = calculateTotals();
+      if (itemCount === 0) {
+        errBox.textContent = t.errEmptyCart;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const district = document.getElementById('cust-district').value;
+      const address = document.getElementById('cust-address').value.trim();
+      const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+      if (!name || !phone) {
+        errBox.textContent = t.errMissingInfo;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (state.deliveryMethod === 'delivery' && !address) {
+        errBox.textContent = t.errMissingAddress;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Build formatted order receipt text
+      const lines = Object.entries(state.cart).map(([id, qty]) => {
+        const p = PRODUCTS.find(item => item.id === id);
+        return `• ${p.title.en} (${p.title.km}) x${qty} = ${formatUSD(p.price * qty)}`;
+      });
+
+      const deliveryLine = state.deliveryMethod === 'delivery'
+        ? `🚚 Delivery: Phnom Penh (${district}) - ${address}`
+        : `🏥 Pickup: Clinic Pickup at Cabinet NORIN RINA`;
+
+      state.lastOrderSummary = [
+        `🩺 NEW ORDER - CABINET NORIN RINA`,
+        `------------------------`,
+        ...lines,
+        `------------------------`,
+        `Subtotal: ${formatUSD(subtotal)}`,
+        `Delivery: ${deliveryFee === 0 ? 'FREE' : formatUSD(deliveryFee)}`,
+        `TOTAL: ${formatUSD(total)} (${formatKHR(total)})`,
+        `Payment: ${paymentMethod}`,
+        `------------------------`,
+        `👤 Customer: ${name}`,
+        `📞 Phone: ${phone}`,
+        deliveryLine
+      ].join('\n');
+
+      // Configure Payment Modal UI
+      const qrBanner = document.getElementById('qr-header-banner');
+      const qrBankBadge = document.getElementById('qr-bank-badge');
+      const qrBox = document.getElementById('qr-graphic-box');
+      const qrInstr = document.getElementById('qr-instruction-text');
+
+      document.getElementById('modal-usd-total').textContent = formatUSD(total);
+      document.getElementById('modal-khr-total').textContent = `(${formatKHR(total)})`;
+      document.getElementById('copy-toast').classList.add('hidden');
+
+      if (paymentMethod === 'ABA KHQR') {
+        qrBanner.className = 'bg-[#E1232E] px-5 py-3.5 text-white flex items-center justify-between';
+        qrBankBadge.textContent = 'ABA KHQR';
+        qrBox.classList.remove('hidden');
+        qrInstr.innerHTML = t.qrInstruction;
+      } else if (paymentMethod === 'ACLEDA QR') {
+        qrBanner.className = 'bg-[#1B365D] px-5 py-3.5 text-white flex items-center justify-between';
+        qrBankBadge.textContent = 'ACLEDA KHQR';
+        qrBox.classList.remove('hidden');
+        qrInstr.innerHTML = t.qrInstruction;
+      } else {
+        qrBanner.className = 'bg-emerald-600 px-5 py-3.5 text-white flex items-center justify-between';
+        qrBankBadge.textContent = 'Cash on Delivery';
+        qrBox.classList.add('hidden');
+        qrInstr.innerHTML = t.codInstruction;
+      }
+
+      closeCartDrawer();
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function sendOrderToTelegram() {
+      if (!state.lastOrderSummary) return;
+
+      // If opened inside Telegram Bot WebApp with keyboard button, sendData can pass payload directly
+      // Using t.me share/direct link ensures universal delivery to the merchant chat
+      const encodedText = encodeURIComponent(state.lastOrderSummary);
+      const tgUrl = `https://t.me/${MERCHANT_TELEGRAM_USERNAME}?text=${encodedText}`;
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(tgUrl);
+      } else {
+        window.open(tgUrl, '_blank');
+      }
+    }
+
+    function copyOrderSummary() {
+      if (!state.lastOrderSummary) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = state.lastOrderSummary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('hidden');
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+    }
+
+    // Appointment Booking Modal Functions
+    function openAppointmentModal() {
+      document.getElementById('appointment-modal').classList.remove('hidden');
+    }
+
+    function closeAppointmentModal() {
+      document.getElementById('appointment-modal').classList.add('hidden');
+    }
+
+    function sendAppointmentToTelegram() {
+      const name = document.getElementById('appt-name').value.trim() || 'Patient';
+      const time = document.getElementById('appt-time').value;
+      const reason = document.getElementById('appt-reason').value;
+
+      const msg = [
+        `🩺 CLINIC APPOINTMENT REQUEST`,
+        `Cabinet NORIN RINA`,
+        `------------------------`,
+        `👤 Name: ${name}`,
+        `⏰ Preferred Time: ${time}`,
+        `📋 Service: ${reason}`,
+        `------------------------`,
+        `Please confirm my appointment slot. Thank you!`
+      ].join('\n');
+
+      const tgUrl = `https://t.me/${MERCHANT_TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(tgUrl);
+      } else {
+        window.open(tgUrl, '_blank');
+      }
+      closeAppointmentModal();
+    }
+
+    // Initial Render
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
